@@ -279,7 +279,7 @@ namespace SevenBoldPencil.HideoutSky
 
         public void OnHideoutScreenShow()
         {
-            if (SkyData.Some(out var skyData))
+            if (SkyData.Some(out var skyData) && skyData.IsInMenu)
             {
                 skyData.IsInMenu = false;
                 skyData.Sunlight.enabled = true;
@@ -289,7 +289,7 @@ namespace SevenBoldPencil.HideoutSky
 
         public void OnHideoutScreenHide()
         {
-            if (SkyData.Some(out var skyData))
+            if (SkyData.Some(out var skyData) && !skyData.IsInMenu)
             {
                 skyData.IsInMenu = true;
                 SetSunlightInMenu(skyData);
