@@ -142,17 +142,17 @@ namespace SevenBoldPencil.HideoutSky
 		}
 	}
 
-	public class Patch_HideoutScreenOverlay_ReturnToHomeScreen : ModulePatch
+	public class Patch_HideoutScreenOverlay_Awake : ModulePatch
 	{
         protected override MethodBase GetTargetMethod()
         {
-            return AccessTools.Method(typeof(HideoutScreenOverlay), nameof(HideoutScreenOverlay.ReturnToHomeScreen));
+            return AccessTools.Method(typeof(HideoutScreenOverlay), nameof(HideoutScreenOverlay.Awake));
         }
 
         [PatchPostfix]
-        public static void Postfix()
+        public static void Postfix(HideoutScreenOverlay __instance)
 		{
-			Plugin.Instance.OnHideoutScreenHide();
+			__instance.OnReturnToHomeScreen += Plugin.Instance.OnHideoutScreenHide;
 		}
 	}
 }
