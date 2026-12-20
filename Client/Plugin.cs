@@ -8,8 +8,10 @@
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
 using SevenBoldPencil.Common;
+using SPTushonka.Reflection.Il2Cpp;
 using System.IO;
 using System.Reflection;
 using UnityEngine;
@@ -28,7 +30,7 @@ namespace SevenBoldPencil.HideoutSky
     }
 
     [BepInPlugin("7Bpencil.HideoutSky", "7Bpencil.HideoutSky", "1.3.0")]
-    public class Plugin : BaseUnityPlugin
+    public class Plugin : BasePlugin
     {
         public static readonly int _Tint = Shader.PropertyToID("_Tint");
         public static readonly int _Exposure = Shader.PropertyToID("_Exposure");
@@ -60,10 +62,10 @@ namespace SevenBoldPencil.HideoutSky
 
         public Option<SkyData> SkyData;
 
-        private void Awake()
+        public override void Load()
         {
             Instance = this;
-			LoggerInstance = Logger;
+			LoggerInstance = Log;
 
             SunlightIsEnabledInMenu = Config.Bind<bool>("Sunlight", "Is Enabled in menu", false);
             SunlightColorH = Config.Bind<float>("Sunlight", "Color Hue", 0.08169935f, new ConfigDescription("", new AcceptableValueRange<float>(0, 1)));
