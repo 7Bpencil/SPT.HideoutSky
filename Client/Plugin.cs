@@ -237,9 +237,9 @@ namespace SevenBoldPencil.HideoutSky
             if (SkyData.Some(out var skyData))
             {
                 SkyData = default;
-                Destroy(skyData.SkyboxCubemap);
-                Destroy(skyData.SkyboxMaterial);
-                Destroy(skyData.SkyboxMesh);
+                GameObject.Destroy(skyData.SkyboxCubemap);
+                GameObject.Destroy(skyData.SkyboxMaterial);
+                GameObject.Destroy(skyData.SkyboxMesh);
             }
         }
 
