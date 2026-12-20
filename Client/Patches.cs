@@ -69,7 +69,8 @@ namespace SevenBoldPencil.HideoutSky
 			{
 				foreach (var root in hideoutScene.GetRootGameObjects())
 				{
-					if (root.name == "SceneContent")
+					var rootName = root.name;
+					if (rootName == "SceneContent")
 					{
 						var baseLamps = root.transform.Find("cut_lamp");
 						if (baseLamps)
@@ -77,9 +78,17 @@ namespace SevenBoldPencil.HideoutSky
 							DisableAllCeilingMeshRenderers(baseLamps);
 						}
 					}
-					if (root.name == "!wires_light")
+					if (rootName == "!wires_light")
 					{
 						root.SetActive(false);
+					}
+					if (rootName == "21_christmas_illumination")
+					{
+						var christmasGarlands = root.transform.Find("level1/light_levels");
+						if (christmasGarlands)
+						{
+							christmasGarlands.gameObject.SetActive(false);
+						}
 					}
 				}
 			}
