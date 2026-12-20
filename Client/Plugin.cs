@@ -172,10 +172,16 @@ namespace SevenBoldPencil.HideoutSky
         public void LoadSkybox()
         {
             var assemblyDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            var bundlePath = Path.Combine(assemblyDir, "assets", "bundles", "hideout-sky");
-            var bundle = AssetBundle.LoadFromFile(bundlePath);
-            var mesh = bundle.LoadAsset<Mesh>("Assets/HideoutSky/Meshes/atmosphere.mesh");
-            bundle.UnloadAsync(false);
+
+            var meshBundlePath = Path.Combine(assemblyDir, "assets", "bundles", "hideout-sky");
+            var meshBundle = AssetBundle.LoadFromFile(meshBundlePath);
+            var mesh = meshBundle.LoadAsset<Mesh>("Assets/HideoutSky/mesh.mesh");
+            meshBundle.UnloadAsync(false);
+
+            var textureBundlePath = Path.Combine(assemblyDir, "assets", "bundles", "hideout-sky-texture");
+            var textureBundle = AssetBundle.LoadFromFile(textureBundlePath);
+			var texture = textureBundle.LoadAsset<Cubemap>("Assets/HideoutSky/texture.png");
+            textureBundle.UnloadAsync(false);
 
             var atmosphere = new GameObject("Skybox");
             {
@@ -189,9 +195,8 @@ namespace SevenBoldPencil.HideoutSky
 
             var meshRenderer = atmosphere.AddComponent<MeshRenderer>();
             var material = new Material(Shader.Find("Skybox/Cubemap"));
-            var cubemap = LoadCubemap(Path.Combine(assemblyDir, "assets", "cubemap"));
             {
-                material.SetTexture(_Tex, cubemap);
+                material.SetTexture(_Tex, texture);
                 material.renderQueue = 3000; // otherwise skybox will disappear when user hits Tab
                 meshRenderer.material = material;
             }
@@ -208,7 +213,7 @@ namespace SevenBoldPencil.HideoutSky
                 Sunlight = light,
                 SunlightTransform = lightTransform,
                 SkyboxMaterial = material,
-                SkyboxCubemap = cubemap,
+                SkyboxCubemap = texture,
                 SkyboxMesh = mesh,
                 IsInMenu = false,
                 OriginalAmbientColor = Singleton<LevelSettings>.Instance.SkyColor,
@@ -227,43 +232,6 @@ namespace SevenBoldPencil.HideoutSky
             SetAmbientColor(skyData);
 
             SkyData = new(skyData);
-        }
-
-        public static Cubemap LoadCubemap(string directoryPath)
-        {
-            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false, linear: false, createUninitialized: true);
-
-            LoadCubemapFace(directoryPath, "right", texture);
-            var cube = new Cubemap(texture.width, TextureFormat.RGBA32, false, false);
-            cube.SetPixels(texture.GetPixels(), CubemapFace.PositiveX);
-
-            LoadCubemapFace(directoryPath, "left", texture);
-            cube.SetPixels(texture.GetPixels(), CubemapFace.NegativeX);
-
-            LoadCubemapFace(directoryPath, "top", texture);
-            cube.SetPixels(texture.GetPixels(), CubemapFace.PositiveY);
-
-            LoadCubemapFace(directoryPath, "front", texture);
-            cube.SetPixels(texture.GetPixels(), CubemapFace.PositiveZ);
-
-            LoadCubemapFace(directoryPath, "back", texture);
-            cube.SetPixels(texture.GetPixels(), CubemapFace.NegativeZ);
-
-            cube.Apply();
-
-            Destroy(texture);
-
-            return cube;
-        }
-
-        public static void LoadCubemapFace(string directoryPath, string faceName, Texture2D texture)
-        {
-            var filePath = Path.Combine(directoryPath, $"{faceName}.png");
-            var fileBytes = File.ReadAllBytes(filePath);
-            if (!ImageConversion.LoadImage(texture, fileBytes, markNonReadable: false))
-            {
-                throw new Exception($"Failed to load cubemap: {filePath}");
-            }
         }
 
         public void UnloadSkybox()
