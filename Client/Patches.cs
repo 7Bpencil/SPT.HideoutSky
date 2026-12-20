@@ -116,7 +116,7 @@ namespace SevenBoldPencil.HideoutSky
 
 		public static void DisableAllCeilingMeshRenderers(Component component, List<MeshRenderer> cache)
 		{
-			component.GetComponentsInChildren<MeshRenderer>(cache);
+			component.GetComponentsInChildren<MeshRenderer>(includeInactive: false, result: cache);
 			foreach (var meshRenderer in cache)
 			{
 				if (meshRenderer.transform.position.y > 2.8f)
