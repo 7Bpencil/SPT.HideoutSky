@@ -9,6 +9,7 @@ using EFT;
 using EFT.Interactive;
 using EFT.Hideout;
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using SPT.Reflection.Patching;
 using HarmonyLib;
@@ -27,6 +28,8 @@ namespace SevenBoldPencil.HideoutSky
         [PatchPostfix]
         public static void Postfix(HideoutController __instance, HideoutCustomizationItemsInstaller ___CustomizationItemsInstaller)
 		{
+			var meshRenderersCache = new List<MeshRenderer>(60);
+
 			var ceiling = ___CustomizationItemsInstaller._ceilingPoint;
 			ceiling.gameObject.SetActive(false);
 
@@ -46,7 +49,7 @@ namespace SevenBoldPencil.HideoutSky
 					var lightSwitchers = lightLevel._lightSwitchers;
 					foreach (var lightSwitcher in lightSwitchers)
 					{
-						HideLightSwitcherMesh(lightSwitcher);
+						HideLightSwitcherMesh(lightSwitcher, meshRenderersCache);
 					}
 				}
 				if (areaType == EAreaType.Security)
@@ -58,7 +61,7 @@ namespace SevenBoldPencil.HideoutSky
 						var child = securityRoot.GetChild(i);
 						if (child.name.Contains("metall_patch"))
 						{
-							DisableAllCeilingMeshRenderers(child);
+							DisableAllCeilingMeshRenderers(child, meshRenderersCache);
 						}
 					}
 				}
@@ -75,7 +78,7 @@ namespace SevenBoldPencil.HideoutSky
 						var baseLamps = root.transform.Find("cut_lamp");
 						if (baseLamps)
 						{
-							DisableAllCeilingMeshRenderers(baseLamps);
+							DisableAllCeilingMeshRenderers(baseLamps, meshRenderersCache);
 						}
 					}
 					if (rootName == "!wires_light")
@@ -96,23 +99,25 @@ namespace SevenBoldPencil.HideoutSky
 			Plugin.Instance.LoadSkybox();
 		}
 
-		public static void HideLightSwitcherMesh(ILightSwitcher lightSwitcher)
+		public static void HideLightSwitcherMesh(ILightSwitcher lightSwitcher, List<MeshRenderer> cache)
 		{
 			// lightSwitcher can be: CandleSwitcher, GarlandSwitcher, LampController,
 			// but only garland and lamps can be on the ceiling
+
 			if (lightSwitcher is GarlandSwitcher garland)
 			{
-				DisableAllCeilingMeshRenderers(garland);
+				DisableAllCeilingMeshRenderers(garland, cache);
 			}
 			else if (lightSwitcher is LampController lamp)
 			{
-				DisableAllCeilingMeshRenderers(lamp);
+				DisableAllCeilingMeshRenderers(lamp, cache);
 			}
 		}
 
-		public static void DisableAllCeilingMeshRenderers(Component component)
+		public static void DisableAllCeilingMeshRenderers(Component component, List<MeshRenderer> cache)
 		{
-			foreach (var meshRenderer in component.GetComponentsInChildren<MeshRenderer>())
+			component.GetComponentsInChildren<MeshRenderer>(cache);
+			foreach (var meshRenderer in cache)
 			{
 				if (meshRenderer.transform.position.y > 2.8f)
 				{
