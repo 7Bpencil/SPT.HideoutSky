@@ -295,52 +295,5 @@ namespace SevenBoldPencil.HideoutSky
                 SetSunlightInMenu(skyData);
             }
         }
-
-#if DEBUG
-        public class MeshData
-        {
-            public Vector3[] Vertices;
-            public int[] Triangles;
-            public Vector3[] Normals;
-            public Vector4[] Tangents;
-            public Vector2[] UV;
-        }
-
-        // this is how I dumped factory skybox mesh,
-        // cubemap is easy to get via UnityExplorer
-        public void DumpAtmosphere()
-        {
-            var weatherFactory = GameObject.Find("Weather_Factory");
-            var weatherFactoryTransform = weatherFactory.transform;
-
-            var assemblyDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-            var meshFilePath = Path.Combine(assemblyDir, "mesh.json");
-
-            for (var i = 0; i < weatherFactoryTransform.childCount; i++)
-            {
-                var child = weatherFactoryTransform.GetChild(i);
-                if (child.name == "Atmosphere")
-                {
-                    var mesh = child.GetComponent<MeshFilter>().sharedMesh;
-                    var meshData = new MeshData()
-                    {
-                        Vertices = mesh.vertices,
-                        Triangles = mesh.triangles,
-                        Normals = mesh.normals,
-                        Tangents = mesh.tangents,
-                        UV = mesh.uv,
-                    };
-                    WriteJson(meshData, meshFilePath);
-                    break;
-                }
-            }
-        }
-
-        public static void WriteJson<T>(T data, string filePath)
-        {
-            var json = JsonConvert.SerializeObject(data);
-            File.WriteAllTextAsync(filePath, json);
-        }
-#endif
     }
 }
