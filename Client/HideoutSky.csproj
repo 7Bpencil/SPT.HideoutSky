@@ -12,12 +12,10 @@
     <Reference Include="Assembly-CSharp" />
     <Reference Include="BepInEx" />
     <Reference Include="Comfort" />
-    <Reference Include="Newtonsoft.Json" />
     <Reference Include="Sirenix.Serialization" />
     <Reference Include="UnityEngine" />
     <Reference Include="UnityEngine.AssetBundleModule" />
     <Reference Include="UnityEngine.CoreModule" />
-    <Reference Include="UnityEngine.ImageConversionModule" />
   </ItemGroup>
 
   <Target Name="CopyBundlesToSPT" AfterTargets="AfterBuild">
