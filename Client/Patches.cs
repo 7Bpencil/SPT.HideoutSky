@@ -26,11 +26,11 @@ namespace SevenBoldPencil.HideoutSky
         }
 
         [PatchPostfix]
-        public static void Postfix(HideoutController __instance, HideoutCustomizationItemsInstaller ___CustomizationItemsInstaller)
+        public static void Postfix(HideoutController __instance)
 		{
 			var meshRenderersCache = new List<MeshRenderer>(60);
 
-			var ceiling = ___CustomizationItemsInstaller._ceilingPoint;
+			var ceiling = __instance.CustomizationItemsInstaller._ceilingPoint;
 			ceiling.gameObject.SetActive(false);
 
 			foreach (var (areaType, area) in __instance.Areas)
